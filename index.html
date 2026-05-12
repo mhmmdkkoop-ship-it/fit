@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برنامج اللياقة 16 يوم | FitPro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Cairo', sans-serif; background: #0a0a1a; color: #e0e0e0; overflow-x: hidden; }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a2e; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #6366f1, #a855f7); border-radius: 10px; }
+
+        @keyframes float { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-20px) rotate(5deg); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        @keyframes rotate-gradient { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes bounceIn { 0% { opacity: 0; transform: scale(0.3); } 50% { transform: scale(1.05); } 70% { transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes confetti-fall { 0% { transform: translateY(-100%) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+        @keyframes bg-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.3); } 50% { box-shadow: 0 0 40px rgba(168, 85, 247, 0.6); } }
+
+        .glass { background: rgba(255,255,255,0.06); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); }
+        .glass-strong { background: rgba(255,255,255,0.1); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border: 1px solid rgba(255,255,255,0.15); }
+        .gradient-text { background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+        .hero-bg {
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1040 25%, #0a1628 50%, #1a0a2e 75%, #0a0a1a 100%);
+            background-size: 400% 400%;
+            animation: bg-shift 15s ease infinite;
+        }
+
+        .day-card { animation: slideUp 0.6s ease forwards; opacity: 0; }
+        .exercise-row { animation: slideIn 0.4s ease forwards; opacity: 0; }
+
+        .nav-item { transition: all 0.3s ease; cursor: pointer; }
+        .nav-item:hover { transform: translateX(-5px); }
+        .nav-item.active { background: linear-gradient(135deg, rgba(99,102,241,0.3), rgba(168,85,247,0.3)); border-right: 3px solid #a855f7; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            transition: all 0.3s ease;
+            position: relative; overflow: hidden;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(99,102,241,0.4); }
+        .btn-primary:hover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, transparent, rgba(255,255,255,0.2)); }
+
+        .exercise-check { transition: all 0.3s ease; cursor: pointer; }
+        .exercise-check:hover { transform: scale(1.2); }
+        .exercise-check.checked { background: linear-gradient(135deg, #22c55e, #16a34a) !important; border-color: transparent !important; }
+        .exercise-check.checked::after { content: '✓'; color: white; font-weight: bold; font-size: 14px; position: absolute; }
+
+        .floating-shapes { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .shape { position: absolute; border-radius: 50%; opacity: 0.04; animation: float 20s infinite ease-in-out; }
+
+        .confetti { position: fixed; top: -10px; width: 10px; height: 10px; border-radius: 2px; animation: confetti-fall 3s linear forwards; z-index: 9999; pointer-events: none; }
+
+        .timer-display { font-variant-numeric: tabular-nums; }
+
+        .day-badge { position: relative; overflow: hidden; }
+
+        .stat-card { transition: all 0.3s ease; }
+        .stat-card:hover { transform: translateY(-5px); }
+
+        .rest-day-card { background: linear-gradient(135deg, rgba(34,197,94,0.08), rgba(22,163,74,0.03)); border: 1px solid rgba(34,197,94,0.2); }
+        .workout-day-card { background: linear-gradient(135deg, rgba(99,102,241,0.06), rgba(168,85,247,0.03)); border: 1px solid rgba(99,102,241,0.15); }
+        .challenge-card { background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(249,115,22,0.03)); border: 1px solid rgba(239,68,68,0.25); }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(100%); transition: transform 0.3s ease; }
+            .sidebar.open { transform: translateX(0); }
+        }
+
+        .video-overlay { animation: scaleIn 0.3s ease; }
+    </style>
+</head>
+<body>
+
+<div class="floating-shapes">
+    <div class="shape" style="width:300px;height:300px;background:#6366f1;top:10%;left:10%;animation-delay:0s;"></div>
+    <div class="shape" style="width:200px;height:200px;background:#a855f7;top:60%;left:80%;animation-delay:-5s;"></div>
+    <div class="shape" style="width:250px;height:250px;background:#ec4899;top:30%;left:60%;animation-delay:-10s;"></div>
+    <div class="shape" style="width:180px;height:180px;background:#6366f1;top:80%;left:20%;animation-delay:-15s;"></div>
+</div>
+
+<button id="menuToggle" class="fixed top-4 right-4 z-50 md:hidden glass p-3 rounded-xl" onclick="toggleSidebar()">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+</button>
+
+<aside id="sidebar" class="sidebar fixed top-0 right-0 w-72 h-full z-40 glass-strong overflow-y-auto p-4">
+    <div class="mb-6 text-center">
+        <h2 class="text-2xl font-bold gradient-text mb-1">🔥 FitPro</h2>
+        <p class="text-sm text-gray-400">برنامج 16 يوم</p>
+    </div>
+    
+    <div class="glass rounded-2xl p-4 mb-6">
+        <div class="flex items-center justify-between mb-3">
+            <span class="text-sm font-medium">التقدم الكلي</span>
+            <span id="overallProgress" class="text-sm font-bold gradient-text">0%</span>
+        </div>
+        <div class="w-full h-3 bg-gray-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full rounded-full transition-all duration-1000" style="width:0%;background:linear-gradient(90deg,#6366f1,#a855f7,#ec4899);"></div>
+        </div>
+        <div class="flex justify-between mt-3 text-xs text-gray-500">
+            <span>الأيام المكتملة: <span id="daysCompleted" class="text-indigo-400 font-bold">0</span> / 16</span>
+        </div>
+    </div>
+
+    <div class="glass rounded-2xl p-4 mb-6 text-center">
+        <div class="text-3xl mb-1">🔥</div>
+        <div class="text-2xl font-bold gradient-text" id="streakCount">0</div>
+        <div class="text-xs text-gray-400">يوم متتالي</div>
+    </div>
+
+    <nav class="space-y-1 mb-6" id="dayNav"></nav>
+
+    <div class="glass rounded-2xl p-4 mb-4">
+        <p class="text-xs text-gray-500 uppercase tracking-wider mb-3">⏱️ مؤقت سريع</p>
+        <div class="text-center">
+            <div id="quickTimerDisplay" class="text-3xl font-bold gradient-text timer-display mb-3">00:00</div>
+            <div class="flex gap-2 justify-center">
+                <button onclick="toggleQuickTimer()" id="quickTimerStart" class="btn-primary px-4 py-2 rounded-xl text-sm font-medium text-white">بدء</button>
+                <button onclick="resetQuickTimer()" class="glass px-4 py-2 rounded-xl text-sm font-medium text-gray-300 hover:text-white transition">إعادة</button>
+            </div>
+        </div>
+    </div>
+
+    <button onclick="toggleSidebar()" class="md:hidden absolute top-4 left-4 glass p-2 rounded-lg">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+</aside>
+
+<main class="md:mr-72 min-h-screen">
+    <section class="hero-bg relative overflow-hidden min-h-[60vh] flex items-center">
+        <div class="absolute inset-0 opacity-20">
+            <div class="absolute top-20 right-20 w-64 h-64 bg-indigo-500 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-20 left-20 w-80 h-80 bg-purple-500 rounded-full blur-3xl"></div>
+        </div>
+        
+        <div class="relative z-10 max-w-4xl mx-auto px-6 py-20 text-center">
+            <div class="inline-flex items-center gap-2 glass rounded-full px-5 py-2 mb-6 text-sm">
+                <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                <span>برنامج تدريبي متكامل</span>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black mb-6 leading-tight">
+                <span class="gradient-text">برنامج اللياقة</span><br>
+                <span class="text-white">16 يوم 🏋️</span>
+            </h1>
+            <p class="text-lg md:text-xl text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
+                رحلة تحويل جسمك تبدأ من هنا. تمارين متدرجة من المبتدئ إلى المتقدم مع فيديوهات شرح لكل تمرين
+            </p>
+            <div class="flex flex-wrap gap-4 justify-center">
+                <button onclick="scrollToDay(1)" class="btn-primary px-8 py-4 rounded-2xl text-lg font-bold text-white flex items-center gap-2">
+                    <span>🚀</span> ابدأ الآن
+                </button>
+                <button onclick="scrollToOverview()" class="glass px-8 py-4 rounded-2xl text-lg font-medium hover:bg-white/10 transition flex items-center gap-2">
+                    <span>📋</span> نظرة عامة
+                </button>
+            </div>
+            <div class="grid grid-cols-3 gap-4 mt-12 max-w-lg mx-auto">
+                <div class="glass rounded-2xl p-4 stat-card">
+                    <div class="text-2xl font-bold gradient-text">16</div>
+                    <div class="text-xs text-gray-400">يوم تدريبي</div>
+                </div>
+                <div class="glass rounded-2xl p-4 stat-card">
+                    <div class="text-2xl font-bold gradient-text">70+</div>
+                    <div class="text-xs text-gray-400">تمرين</div>
+                </div>
+                <div class="glass rounded-2xl p-4 stat-card">
+                    <div class="text-2xl font-bold gradient-text">100%</div>
+                    <div class="text-xs text-gray-400">بدون معدات</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="overview" class="max-w-5xl mx-auto px-6 py-16">
+        <h2 class="text-3xl font-bold text-center mb-2">📅 نظرة عامة على البرنامج</h2>
+        <p class="text-gray-400 text-center mb-10">اضغط على أي يوم للانتقال إليه</p>
+        <div class="grid grid-cols-4 md:grid-cols-8 gap-3 mb-12" id="calendarGrid"></div>
+        <div class="flex flex-wrap justify-center gap-6 text-sm">
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-orange-500/30 border border-orange-500/50"></div><span>كارديو</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-indigo-500/30 border border-indigo-500/50"></div><span>قوة</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-red-500/30 border border-red-500/50"></div><span>HIIT</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-green-500/30 border border-green-500/50"></div><span>راحة نشطة</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-gray-500/30 border border-gray-500/50"></div><span>راحة</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-amber-500/30 border border-amber-500/50"></div><span>تحدي</span></div>
+        </div>
+    </section>
+
+    <section id="daysContent" class="max-w-4xl mx-auto px-6 py-8 space-y-8"></section>
+
+    <footer class="text-center py-12 border-t border-white/5 mt-16">
+        <p class="gradient-text text-xl font-bold mb-2">🔥 FitPro</p>
+        <p class="text-gray-500 text-sm">صُمم بـ ❤️ لصحة أفضل | 2025</p>
+        <p class="text-gray-600 text-xs mt-2">تذكر: الاستمرارية أهم من الكمال 💪</p>
+    </footer>
+</main>
+
+<div id="videoModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background:rgba(0,0,0,0.85);backdrop-filter:blur(10px);">
+    <div class="video-overlay glass-strong rounded-3xl p-4 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+            <h3 id="videoTitle" class="text-lg font-bold"></h3>
+            <button onclick="closeVideoModal()" class="glass p-2 rounded-xl hover:bg-white/10 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="aspect-video bg-black rounded-2xl overflow-hidden mb-4">
+            <iframe id="videoFrame" class="w-full h-full" frameborder="0" allowfullscreen></iframe>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="closeVideoModal()" class="btn-primary flex-1 py-3 rounded-xl font-medium text-white">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 glass-strong px-6 py-3 rounded-2xl text-sm font-medium transition-all duration-300 translate-y-20 opacity-0 flex items-center gap-2">
+    <span id="toastIcon">✅</span>
+    <span id="toastText"></span>
+</div>
+
+<script>
+var workoutData = [
+    { day: 1, title: "كارديو خفيف + نط حبل للمبتدئين", type: "cardio", icon: "🏃", exercises: [
+        { name: "إحماء (مشي في المكان + دوران أكتاف)", duration: "5 دقائق", video: "CSrBaHX3HxQ", icon: "🔥" },
+        { name: "نط حبل متقطع (30ث نط/30ث راحة)", duration: "10 جولات", video: "1BZM2Vre5oc", icon: "⏭️" },
+        { name: "سكوات (بدون وزن)", duration: "3×15 تكرار", video: "P-yaD24bUE8", icon: "🦵" },
+        { name: "بلانك", duration: "3×20-30 ثانية", video: "ASdvN_XEl_c", icon: "💪" },
+        { name: "تبريد + مشي خفيف في المكان", duration: "5 دقائق", video: "u6u4BKwUVF8", icon: "❄️" }
+    ]},
+    { day: 2, title: "قوة علوية (صدر/كتف/ذراع)", type: "strength", icon: "💪", exercises: [
+        { name: "إحماء ديناميكي (دوران ذراع + مشي سريع)", duration: "5 دقائق", video: "k9MY1ijAvGo", icon: "🔥" },
+        { name: "ضغط أرضي (Push-ups) - يمكن على الركبتين", duration: "3×10 تكرار", video: "WDIpL0pjun0", icon: "🫸" },
+        { name: "غطس على كرسي (Tricep Dips)", duration: "3×12 تكرار", video: "k1UV1O7EOY8", icon: "🪑" },
+        { name: "بلانك جانبي (كل جانب)", duration: "2×15 ثانية", video: "XeN4pEZZJNI", icon: "↕️" },
+        { name: "بيربي مُعدّل (بدون قفزة)", duration: "3×8 تكرار", video: "cTbI7EdOCdI", icon: "🔄" }
+    ]},
+    { day: 3, title: "كارديو نط حبل + بطن", type: "cardio", icon: "🔥", exercises: [
+        { name: "نط حبل إيقاعي (45ث نط/15ث راحة)", duration: "12 جولة", video: "tNaoARG9E8w", icon: "⏭️" },
+        { name: "كرانش (Crunches)", duration: "3×20 تكرار", video: "0t4t3IpiEao", icon: "🎯" },
+        { name: "رفع ساق مستلقي", duration: "3×15 تكرار", video: "S_AK2Qv8_q8", icon: "🦵" },
+        { name: "جبل التسلق (Mountain Climbers)", duration: "3×30 ثانية", video: "cnyTQDSE884", icon: "⛰️" },
+        { name: "روسيان تويست", duration: "3×20 (10 لكل جانب)", video: "JyUqwkVpsi8", icon: "🔄" }
+    ]},
+    { day: 4, title: "قوة سفلية (أرجل/أرداف)", type: "strength", icon: "🦵", exercises: [
+        { name: "سكوات عادي", duration: "4×15 تكرار", video: "RClKKQqsvXA", icon: "🦵" },
+        { name: "لانجز أمامي (كل ساق)", duration: "3×12 تكرار", video: "g8-Ge9S0aUw", icon: "🚶" },
+        { name: "جلوس على الحائط (Wall Sit)", duration: "3×30-40 ثانية", video: "cWTZ8Am1Ee0", icon: "🧱" },
+        { name: "رفع ساق جانبي (كل جانب)", duration: "3×15 تكرار", video: "4F5x69Z7Pks", icon: "↔️" },
+        { name: "نط حبل خفيف للتبريد", duration: "5 دقائق", video: "Lr35pxlCxa0", icon: "⏭️" }
+    ]},
+    { day: 5, title: "راحة نشطة + تمارين خفيفة ⭐", type: "active-rest", icon: "🌿", isRest: true, exercises: [
+        { name: "مشي سريع في المكان مع رفع ركبة", duration: "15 دقيقة", video: "QilgMPG7OaA", icon: "🚶" },
+        { name: "دوران مفاصل (كتف، كوع، ركبة، كاحل)", duration: "5 دقائق", video: "RJTezdqvB2A", icon: "🔄" },
+        { name: "إطالة بسيطة للذراعين والساقين", duration: "10 دقائق", video: "COO2S7lPBzA", icon: "🧘" },
+        { name: "تمارين تنفس عميق واقف", duration: "5 دقائق", video: "SqKQizFMEx4", icon: "🌬️" }
+    ]},
+    { day: 6, title: "كامل الجسم (HIIT منزلي)", type: "hiit", icon: "⚡", exercises: [
+        { name: "جاكينج جاك (Jumping Jacks)", duration: "40ث/20ث راحة × 4", video: "uLVt6u15L98", icon: "⭐" },
+        { name: "سكوات جمب (Squat Jumps)", duration: "40ث/20ث راحة × 4", video: "A-cFYWvaHr0", icon: "🦵" },
+        { name: "بيربي مُعدّل", duration: "40ث/20ث راحة × 4", video: "cTbI7EdOCdI", icon: "🔄" },
+        { name: "جبل التسلق (Mountain Climbers)", duration: "40ث/20ث راحة × 4", video: "CQk4MHY2_Tc", icon: "⛰️" },
+        { name: "نط حبل سريع", duration: "40ث/20ث راحة × 4", video: "HG1ozPUyF3I", icon: "⏭️" }
+    ]},
+    { day: 7, title: "راحة كاملة 😴", type: "rest", icon: "😴", isRest: true, exercises: [], restNote: "استرخاء، نوم 7-8 ساعات، شرب مياه، تحضير وجبات صحية للأسبوع القادم." },
+    { day: 8, title: "كارديو نط حبل متقدم + بطن", type: "cardio", icon: "⚡", exercises: [
+        { name: "نط حبل بأنماط مختلفة (قدم واحدة/جانبي)", duration: "15 جولة × 45ث", video: "1BZM2Vre5oc", icon: "⏭️" },
+        { name: "بلانك مع لمس كتف", duration: "3×30 ثانية", video: "VX4Q1gX4NqU", icon: "💪" },
+        { name: "كرانش دراجة (Bicycle Crunches)", duration: "3×20 (10 لكل جانب)", video: "1we3bh9uhqY", icon: "🚴" },
+        { name: "V-Up مُعدّل", duration: "3×12 تكرار", video: "5xuscT7w7d8", icon: "📐" }
+    ]},
+    { day: 9, title: "قوة علوية + كارديو خفيف", type: "strength", icon: "💪", exercises: [
+        { name: "ضغط أرضي واسع (Wide Push-ups)", duration: "3×12 تكرار", video: "i9sTjhN4Z3M", icon: "🫸" },
+        { name: "غطس على كرسي مع رفع ساق", duration: "3×10 تكرار", video: "AWz_7B1cch0", icon: "🪑" },
+        { name: "بلانك قفزي (Plank Jacks)", duration: "3×20 تكرار", video: "QOCn3_iOAro", icon: "⭐" },
+        { name: "نط حبل بطيء للتبريد", duration: "5-7 دقائق", video: "TYB5b8wJlH0", icon: "⏭️" }
+    ]},
+    { day: 10, title: "قوة سفلية + توازن", type: "strength", icon: "🦵", exercises: [
+        { name: "سكوات مع قفزة صغيرة", duration: "4×12 تكرار", video: "DeTBwEL4m7s", icon: "🦵" },
+        { name: "لانجز جانبي (كل جانب)", duration: "3×12 تكرار", video: "apsp_uuXZTU", icon: "↔️" },
+        { name: "بلانك مع رفع ساق", duration: "3×10 لكل جانب", video: "wBpqKM0I-dY", icon: "💪" },
+        { name: "نط حبل عكسي (للخلف)", duration: "3×30 ثانية", video: "TYB5b8wJlH0", icon: "⏭️" }
+    ]},
+    { day: 11, title: "راحة نشطة + تمارين خفيفة ⭐", type: "active-rest", icon: "🌿", isRest: true, exercises: [
+        { name: "مشي في المكان مع تأرجح ذراعين", duration: "15 دقيقة", video: "u1gmWFvEluM", icon: "🚶" },
+        { name: "تمارين دوران الخصر والخصر", duration: "5 دقائق", video: "RJTezdqvB2A", icon: "🔄" },
+        { name: "إطالة بسيطة للظهر والرقبة", duration: "10 دقائق", video: "IlHgLYdt3kc", icon: "🧘" },
+        { name: "تمارين كتف وذراع خفيفة", duration: "5 دقائق", video: "Hfn2sqIAfOM", icon: "💪" }
+    ]},
+    { day: 12, title: "كارديو عالي الكثافة (نط حبل + جسم كامل)", type: "hiit", icon: "⚡", exercises: [
+        { name: "نط حبل سريع جداً", duration: "30ث/15ث راحة × 10", video: "HG1ozPUyF3I", icon: "⏭️" },
+        { name: "بيربي كامل (مع قفزة)", duration: "30ث/30ث راحة × 8", video: "mUYJqe_sJFE", icon: "🔄" },
+        { name: "سكوات جمب متتابع", duration: "30ث/30ث راحة × 8", video: "tZjZxrAeVjg", icon: "🦵" },
+        { name: "جبل تسلق سريع", duration: "30ث/30ث راحة × 8", video: "BhERlhtzQ1s", icon: "⛰️" }
+    ]},
+    { day: 13, title: "بطن وقلب مركز", type: "core", icon: "🎯", exercises: [
+        { name: "بلانك متحرك (أمام/خلف)", duration: "3×30 ثانية", video: "a2Raxv4SF7o", icon: "💪" },
+        { name: "كرانش عكسي", duration: "3×15 تكرار", video: "XY8KzdDcMFg", icon: "🔄" },
+        { name: "روسيان تويست مع نط قدم", duration: "3×20 تكرار", video: "fPxO-FA8acM", icon: "🔄" },
+        { name: "نط حبل مع ركبة عالية", duration: "4×45 ثانية", video: "MII0QvoM9M8", icon: "⏭️" }
+    ]},
+    { day: 14, title: "راحة كاملة 😴", type: "rest", icon: "😴", isRest: true, exercises: [], restNote: "استرخاء، تدليك خفيف للعضلات، شرب مياه، نوم كافٍ." },
+    { day: 15, title: "تحدي كامل الجسم (اختبار التقدم) 🏆", type: "challenge", icon: "🏆", exercises: [
+        { name: "نط حبل مستمر", duration: "حاول 3 دقائق بدون توقف", video: "qNGJDb3pdc0", icon: "⏭️" },
+        { name: "أقصى ضغط أرضي في دقيقة", duration: "سجل رقمك", video: "0qh0MDVcc2s", icon: "🫸" },
+        { name: "أقصى سكوات في دقيقة", duration: "سجل رقمك", video: "RClKKQqsvXA", icon: "🦵" },
+        { name: "بلانك أطول مدة ممكنة", duration: "حاول كسر رقمك السابق", video: "A2b2EmIg0dA", icon: "💪" }
+    ]},
+    { day: 16, title: "احتفال + خطة الاستمرارية 🎉", type: "celebration", icon: "🎉", exercises: [
+        { name: "كارديو خفيف ممتع", duration: "نط حبل مع موسيقى 15 دقيقة", video: "tNaoARG9E8w", icon: "🎵" },
+        { name: "مشي خفيف + إطالة بسيطة", duration: "15 دقيقة استرخاء", video: "IlHgLYdt3kc", icon: "🧘" },
+        { name: "كتابة أهداف الأسبوع القادم", duration: "ما الذي تعلمته؟ ما الذي ستطوره؟", video: "", icon: "📝" }
+    ]}
+];
+
+var typeLabels = { 'cardio':'كارديو', 'strength':'قوة', 'hiit':'HIIT', 'core':'بطن', 'active-rest':'راحة نشطة', 'rest':'راحة كاملة', 'challenge':'تحدي', 'celebration':'احتفال' };
+
+var completedExercises = {};
+var completedDays = [];
+try { completedExercises = JSON.parse(localStorage.getItem('fitpro_completed') || '{}'); } catch(e) { completedExercises = {}; }
+try { completedDays = JSON.parse(localStorage.getItem('fitpro_completedDays') || '[]'); } catch(e) { completedDays = []; }
+
+var quickTimerInterval = null;
+var quickTimerSeconds = 0;
+var quickTimerRunning = false;
+
+function init() {
+    renderDayNav();
+    renderCalendar();
+    renderDays();
+    updateProgress();
+}
+
+function renderDayNav() {
+    var nav = document.getElementById('dayNav');
+    var html = '<p class="text-xs text-gray-500 uppercase tracking-wider mb-3 px-3">الأيام</p>';
+    
+    workoutData.forEach(function(day) {
+        var compCount = (completedExercises[day.day] || []).length;
+        var total = day.exercises.length;
+        var allDone = compCount === total && total > 0;
+        
+        html += '<button onclick="scrollToDay(' + day.day + ')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-right ' + (allDone ? 'active' : '') + '" data-day="' + day.day + '">';
+        html += '<div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold flex-shrink-0 ' + (allDone ? 'bg-green-500/20 text-green-400' : 'glass') + '">';
+        html += allDone ? '✓' : day.day;
+        html += '</div>';
+        html += '<div class="flex-1 min-w-0"><div class="truncate font-medium text-sm">' + day.icon + ' اليوم ' + day.day + '</div>';
+        html += '<div class="text-xs text-gray-500 truncate">' + typeLabels[day.type] + '</div></div>';
+        if (compCount > 0 && total > 0) html += '<div class="text-xs text-gray-400 flex-shrink-0">' + compCount + '/' + total + '</div>';
+        html += '</button>';
+    });
+    
+    nav.innerHTML = html;
+}
+
+function renderCalendar() {
+    var grid = document.getElementById('calendarGrid');
+    var colors = {
+        'cardio': 'from-orange-500/30 to-yellow-500/20 border-orange-500/40',
+        'strength': 'from-indigo-500/30 to-purple-500/20 border-indigo-500/40',
+        'hiit': 'from-red-500/30 to-orange-500/20 border-red-500/40',
+        'core': 'from-purple-500/30 to-pink-500/20 border-purple-500/40',
+        'active-rest': 'from-green-500/30 to-lime-500/20 border-green-500/40',
+        'rest': 'from-gray-500/30 to-slate-500/20 border-gray-500/40',
+        'challenge': 'from-amber-500/30 to-yellow-500/20 border-amber-500/40',
+        'celebration': 'from-pink-500/30 to-rose-500/20 border-pink-500/40'
+    };
+    
+    var html = '';
+    workoutData.forEach(function(day) {
+        var isCompleted = completedDays.indexOf(day.day) !== -1;
+        html += '<button onclick="scrollToDay(' + day.day + ')" class="group cursor-pointer">';
+        html += '<div class="aspect-square rounded-2xl bg-gradient-to-br ' + colors[day.type] + ' border backdrop-blur-sm flex flex-col items-center justify-center gap-1 transition-all duration-300 group-hover:scale-105 ' + (isCompleted ? 'ring-2 ring-green-400/50' : '') + '">';
+        html += '<span class="text-xl">' + day.icon + '</span>';
+        html += '<span class="text-sm font-bold">' + day.day + '</span>';
+        html += '<span class="text-[10px] text-gray-400">' + typeLabels[day.type] + '</span>';
+        if (isCompleted) html += '<div class="absolute top-1 left-1 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center text-[10px] text-white">✓</div>';
+        html += '</div></button>';
+    });
+    grid.innerHTML = html;
+}
+
+function renderDays() {
+    var container = document.getElementById('daysContent');
+    var html = '';
+    workoutData.forEach(function(day) {
+        html += buildDayCard(day);
+    });
+    container.innerHTML = html;
+}
+
+function buildDayCard(day) {
+    var compArr = completedExercises[day.day] || [];
+    var isAllDone = day.exercises.length > 0 && compArr.length === day.exercises.length;
+    var cardClass = day.isRest ? 'rest-day-card' : (day.type === 'challenge' ? 'challenge-card' : 'workout-day-card');
+    var borderColor = 'border-indigo-500/20';
+    if (day.type === 'cardio') borderColor = 'border-orange-500/20';
+    if (day.type === 'hiit') borderColor = 'border-red-500/20';
+    if (day.type === 'rest') borderColor = 'border-gray-500/20';
+    if (day.type === 'active-rest') borderColor = 'border-green-500/20';
+    if (day.type === 'challenge') borderColor = 'border-amber-500/30';
+    if (day.type === 'celebration') borderColor = 'border-pink-500/20';
+    if (day.type === 'core') borderColor = 'border-purple-500/20';
+    if (day.type === 'strength') borderColor = 'border-indigo-500/20';
+    
+    var html = '<div id="day-' + day.day + '" class="day-card ' + cardClass + ' rounded-3xl p-6 md:p-8 border ' + borderColor + '">';
+    
+    // Header
+    html += '<div class="flex items-start justify-between mb-6">';
+    html += '<div class="flex items-center gap-4">';
+    html += '<div class="day-badge w-14 h-14 rounded-2xl glass flex items-center justify-center text-2xl">' + day.icon + '</div>';
+    html += '<div><h3 class="text-xl md:text-2xl font-bold">اليوم ' + day.day + ': ' + day.title + '</h3>';
+    html += '<div class="flex items-center gap-2 mt-1">';
+    html += '<span class="text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10">' + typeLabels[day.type] + '</span>';
+    if (day.exercises.length > 0) html += '<span class="text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10">' + day.exercises.length + ' تمارين</span>';
+    html += '</div></div></div>';
+    if (isAllDone) html += '<div class="text-3xl">🎉</div>';
+    html += '</div>';
+    
+    // Rest note
+    if (day.restNote) {
+        html += '<div class="glass rounded-2xl p-4 mb-4 text-center"><p class="text-gray-300">' + day.restNote + '</p></div>';
+    }
+    
+    // Exercises
+    if (day.exercises.length > 0) {
+        html += '<div class="space-y-3">';
+        day.exercises.forEach(function(ex, idx) {
+            var isChecked = compArr.indexOf(idx) !== -1;
+            html += '<div class="exercise-row glass rounded-2xl p-4 flex items-center gap-4 group hover:bg-white/[0.07] transition-all duration-300" style="animation-delay:' + (idx * 0.05) + 's">';
+            html += '<button onclick="toggleExercise(' + day.day + ',' + idx + ')" class="exercise-check relative flex-shrink-0 w-10 h-10 rounded-xl border-2 ' + (isChecked ? 'checked' : 'border-white/20 hover:border-white/40') + ' flex items-center justify-center text-white transition-all" data-exercise="' + day.day + '-' + idx + '">';
+            html += '</button>';
+            html += '<div class="flex-1 min-w-0">';
+            html += '<div class="flex items-center gap-2 mb-1">';
+            html += '<span class="text-lg">' + ex.icon + '</span>';
+            html += '<span class="font-medium ' + (isChecked ? 'line-through text-gray-500' : '') + '">' + ex.name + '</span>';
+            html += '</div>';
+            html += '<span class="text-sm text-gray-400">' + ex.duration + '</span>';
+            html += '</div>';
+            if (ex.video) {
+                html += '<button onclick="openVideo(\'' + ex.video + '\', \'' + ex.name.replace(/'/g, "\\'") + '\')" class="flex-shrink-0 w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center hover:bg-red-500/20 transition" title="شاهد الشرح">';
+                html += '<svg class="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+                html += '</button>';
+            }
+            html += '</div>';
+        });
+        html += '</div>';
+        
+        // Day progress bar
+        var pct = Math.round((compArr.length / day.exercises.length) * 100);
+        html += '<div class="mt-6 flex items-center justify-between">';
+        html += '<div class="flex items-center gap-3 flex-1">';
+        html += '<span class="text-sm text-gray-400">تقدم اليوم</span>';
+        html += '<span id="dayProgress-' + day.day + '" class="text-sm font-bold gradient-text">' + pct + '%</span>';
+        html += '<div class="flex-1 h-2 bg-gray-800 rounded-full overflow-hidden ml-2">';
+        html += '<div class="h-full rounded-full transition-all duration-500" style="width:' + pct + '%;background:linear-gradient(90deg,#6366f1,#a855f7);"></div>';
+        html += '</div></div>';
+        html += '<button onclick="completeAllDay(' + day.day + ')" class="text-sm px-4 py-2 rounded-xl glass hover:bg-white/10 transition text-gray-400 hover:text-white flex-shrink-0 mr-3">إكمال الكل ✓</button>';
+        html += '</div>';
+    } else {
+        html += '<div class="text-center py-8">';
+        html += '<div class="text-5xl mb-4">😴</div>';
+        html += '<p class="text-gray-400 text-lg">يوم راحة - استمتع بالاسترخاء!</p>';
+        html += '<button onclick="toggleDayComplete(' + day.day + ')" class="mt-4 btn-primary px-6 py-3 rounded-xl text-white font-medium">تم إكمال يوم الراحة ✓</button>';
+        html += '</div>';
+    }
+    
+    html += '</div>';
+    return html;
+}
+
+function toggleExercise(dayNum, exIdx) {
+    if (!completedExercises[dayNum]) completedExercises[dayNum] = [];
+    var idx = completedExercises[dayNum].indexOf(exIdx);
+    if (idx > -1) {
+        completedExercises[dayNum].splice(idx, 1);
+    } else {
+        completedExercises[dayNum].push(exIdx);
+    }
+    
+    try { localStorage.setItem('fitpro_completed', JSON.stringify(completedExercises)); } catch(e) {}
+    updateDayProgress(dayNum);
+    updateProgress();
+    renderDayNav();
+    renderCalendar();
+}
+
+function completeAllDay(dayNum) {
+    var day = null;
+    for (var i = 0; i < workoutData.length; i++) {
+        if (workoutData[i].day === dayNum) { day = workoutData[i]; break; }
+    }
+    if (!day) return;
+    completedExercises[dayNum] = [];
+    for (var j = 0; j < day.exercises.length; j++) completedExercises[dayNum].push(j);
+    try { localStorage.setItem('fitpro_completed', JSON.stringify(completedExercises)); } catch(e) {}
+    updateDayProgress(dayNum);
+    updateProgress();
+    renderDayNav();
+    renderCalendar();
+    showToast('✅ تم إكمال جميع التمارين!', 'تم');
+}
+
+function toggleDayComplete(dayNum) {
+    var idx = completedDays.indexOf(dayNum);
+    if (idx === -1) {
+        completedDays.push(dayNum);
+    } else {
+        completedDays.splice(idx, 1);
+    }
+    try { localStorage.setItem('fitpro_completedDays', JSON.stringify(completedDays)); } catch(e) {}
+    updateProgress();
+    renderDayNav();
+    renderCalendar();
+    showToast('✅ تم تحديث حالة اليوم', 'تم');
+}
+
+function updateDayProgress(dayNum) {
+    var day = null;
+    for (var i = 0; i < workoutData.length; i++) {
+        if (workoutData[i].day === dayNum) { day = workoutData[i]; break; }
+    }
+    if (!day || day.exercises.length === 0) return;
+    
+    var compArr = completedExercises[dayNum] || [];
+    var percent = Math.round((compArr.length / day.exercises.length) * 100);
+    
+    var el = document.getElementById('dayProgress-' + dayNum);
+    if (el) el.textContent = percent + '%';
+    
+    // Update checkboxes
+    day.exercises.forEach(function(_, idx) {
+        var btn = document.querySelector('[data-exercise="' + dayNum + '-' + idx + '"]');
+        if (btn) {
+            var isChecked = compArr.indexOf(idx) !== -1;
+            if (isChecked) {
+                btn.classList.add('checked');
+                btn.classList.remove('border-white/20');
+            } else {
+                btn.classList.remove('checked');
+                btn.classList.add('border-white/20');
+            }
+        }
+    });
+    
+    // Check if all done
+    if (compArr.length === day.exercises.length && completedDays.indexOf(dayNum) === -1) {
+        completedDays.push(dayNum);
+        try { localStorage.setItem('fitpro_completedDays', JSON.stringify(completedDays)); } catch(e) {}
+        updateProgress();
+        renderDayNav();
+        renderCalendar();
+        if (dayNum === 16) {
+            triggerConfetti();
+            showToast('🏆 مبروك! أكملت البرنامج بالكامل!', 'إنجاز');
+        } else {
+            showToast('🎉 أحسنت! أكملت يوم ' + dayNum, 'إنجاز');
+        }
+    }
+}
+
+function updateProgress() {
+    var totalEx = 0;
+    var totalComp = 0;
+    
+    workoutData.forEach(function(day) {
+        totalEx += day.exercises.length;
+        var arr = completedExercises[day.day] || [];
+        totalComp += arr.length;
+    });
+    
+    var percent = totalEx > 0 ? Math.round((totalComp / totalEx) * 100) : 0;
+    
+    document.getElementById('overallProgress').textContent = percent + '%';
+    document.getElementById('progressBar').style.width = percent + '%';
+    document.getElementById('daysCompleted').textContent = completedDays.length;
+    
+    // Calculate streak
+    var streak = 0;
+    for (var i = 1; i <= 16; i++) {
+        if (completedDays.indexOf(i) !== -1) streak++;
+        else break;
+    }
+    document.getElementById('streakCount').textContent = streak;
+}
+
+function scrollToDay(dayNum) {
+    var el = document.getElementById('day-' + dayNum);
+    if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.style.boxShadow = '0 0 40px rgba(99, 102, 241, 0.3)';
+        var self = el;
+        setTimeout(function() { self.style.boxShadow = ''; }, 2000);
+    }
+    document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+    var navItem = document.querySelector('.nav-item[data-day="' + dayNum + '"]');
+    if (navItem) navItem.classList.add('active');
+    
+    if (window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.remove('open');
+    }
+}
+
+function scrollToOverview() {
+    document.getElementById('overview').scrollIntoView({ behavior: 'smooth' });
+}
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+}
+
+function openVideo(videoId, title) {
+    var modal = document.getElementById('videoModal');
+    var frame = document.getElementById('videoFrame');
+    var titleEl = document.getElementById('videoTitle');
+    
+    frame.src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1';
+    titleEl.textContent = title || 'شرح التمرين';
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeVideoModal() {
+    var modal = document.getElementById('videoModal');
+    var frame = document.getElementById('videoFrame');
+    frame.src = '';
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+document.getElementById('videoModal').addEventListener('click', function(e) {
+    if (e.target === this) closeVideoModal();
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeVideoModal();
+});
+
+function toggleQuickTimer() {
+    if (quickTimerRunning) {
+        clearInterval(quickTimerInterval);
+        quickTimerRunning = false;
+        document.getElementById('quickTimerStart').textContent = 'بدء';
+        return;
+    }
+    quickTimerRunning = true;
+    document.getElementById('quickTimerStart').textContent = 'إيقاف';
+    quickTimerInterval = setInterval(function() {
+        quickTimerSeconds++;
+        var mins = Math.floor(quickTimerSeconds / 60).toString().padStart(2, '0');
+        var secs = (quickTimerSeconds % 60).toString().padStart(2, '0');
+        document.getElementById('quickTimerDisplay').textContent = mins + ':' + secs;
+    }, 1000);
+}
+
+function resetQuickTimer() {
+    clearInterval(quickTimerInterval);
+    quickTimerRunning = false;
+    quickTimerSeconds = 0;
+    document.getElementById('quickTimerDisplay').textContent = '00:00';
+    document.getElementById('quickTimerStart').textContent = 'بدء';
+}
+
+function triggerConfetti() {
+    var colors = ['#6366f1', '#a855f7', '#ec4899', '#f59e0b', '#22c55e', '#3b82f6'];
+    for (var i = 0; i < 60; i++) {
+        (function(index) {
+            setTimeout(function() {
+                var confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                confetti.style.width = (5 + Math.random() * 10) + 'px';
+                confetti.style.height = (5 + Math.random() * 10) + 'px';
+                document.body.appendChild(confetti);
+                setTimeout(function() { if (confetti.parentNode) confetti.remove(); }, 4000);
+            }, index * 30);
+        })(i);
+    }
+}
+
+function showToast(text, icon) {
+    var toast = document.getElementById('toast');
+    var toastText = document.getElementById('toastText');
+    var toastIcon = document.getElementById('toastIcon');
+    
+    toastText.textContent = text;
+    toastIcon.textContent = icon || '✅';
+    toast.classList.remove('translate-y-20', 'opacity-0');
+    toast.classList.add('translate-y-0', 'opacity-100');
+    
+    setTimeout(function() {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+    }, 3000);
+}
+
+// Initialize
+init();
+</script>
+</body>
+</html>
+
